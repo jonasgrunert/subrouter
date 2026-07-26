@@ -16,15 +16,27 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: vx.x.x
+
       - run: deno test --coverage
       - run: deno coverage --lcov --output=cov.lcov
+
       - uses: livewing/lcov-job-summary@v1.2.0
         with:
           lcov: cov.lcov
+
       - uses: VeryGoodOpenSource/very_good_coverage@v2
         with:
           path: cov.lcov
           min_coverage: 95
+
       - run: |
-          echo '{"name": "@jonasgrunert/subrouter","version": "${ GITHUB_REV_NAME#v }","license": "MIT","exports": "./router.ts"}' > jsr.json
+          cat > jsr.json <<EOF
+          {
+            "name": "@jonasgrunert/subrouter",
+            "version": "${GITHUB_REF_NAME#v}",
+            "license": "MIT",
+            "exports": "./router.ts"
+          }
+          EOF
+
       - run: npx jsr publish
