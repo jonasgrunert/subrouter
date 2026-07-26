@@ -1,10 +1,10 @@
-type Handler = (
+export type Handler = (
   req: Request,
   ctx: Record<string | number | symbol, unknown> & {
     readonly matches: URLPatternResult[];
     info: unknown;
   },
-  next: () => Promise<Response>
+  next: () => Promise<Response>,
 ) => Promise<Response>;
 
 const httpMethods = [
@@ -39,7 +39,7 @@ export class Router {
   all(
     pathSpec: URLPattern | string,
     handler: Handler | Router,
-    methods: string[] = httpMethods
+    methods: string[] = httpMethods,
   ): this {
     const matcher =
       typeof pathSpec === "string"
@@ -85,7 +85,7 @@ export class Router {
         const requestedUrl = new URL(req.url);
         requestedUrl.pathname = requestedUrl.pathname.replace(
           new RegExp(`^${base}`),
-          ""
+          "",
         );
         const m = this.#routes.find(([matcher]) => matcher.test(requestedUrl));
         let h: Handler = defaultNext;
